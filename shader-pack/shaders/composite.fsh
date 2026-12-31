@@ -9,8 +9,8 @@ uniform float frameTimeCounter;
 in vec2 texcoord;
 out vec4 fragColor;
 
-const float BLOOM_STRENGTH = 0.12;
-const float SATURATION = 1.08;
+#define BLOOM_STRENGTH 0.18
+#define SATURATION 1.08
 
 void main() {
     vec3 color = texture(colortex0, texcoord).rgb;
