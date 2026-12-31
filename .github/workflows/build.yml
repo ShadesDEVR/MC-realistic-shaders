@@ -1,0 +1,48 @@
+name: Build MC Realistic Shaders
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package shader and resource pack
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get repository files
+        uses: actions/checkout@v4
+
+      - name: Check pack files
+        shell: bash
+        run: |
+          test -f resource-pack/pack.mcmeta
+          test -f shader-pack/shaders.properties
+          test -d shader-pack/shaders
+          test -f shader-pack/shaders/gbuffers_water.fsh
+          test -f shader-pack/shaders/gbuffers_water.vsh
+          test -f shader-pack/shaders/composite.fsh
+          test -f shader-pack/shaders/composite.vsh
+          echo "Required pack files are present."
+
+      - name: Create ZIP builds
+        shell: bash
+        run: |
+          mkdir -p dist
+          cd resource-pack
+          zip -r ../dist/MC-Realistic-Resource-Pack.zip . -x "README.md" "logo.svg"
+          cd ../shader-pack
+          zip -r ../dist/MC-Realistic-Shader-Pack.zip . -x "README.md"
+          cd ..
+          ls -lh dist
+
+      - name: Upload downloadable builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: MC-Realistic-Shaders-builds
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 30
